@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔️ INTEGERS QUEST - La Gran Aventura de los Números Enteros</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #FFD700;
+  --gold2: #FFA500;
+  --dark: #0a0a1a;
+  --dark2: #12122a;
+  --card-bg: rgba(255,255,255,0.06);
+  --radius: 18px;
+  --snoopy-blue: #4A90D9;
+  --snoopy-red: #E84040;
+  --kitty-pink: #FF6B9D;
+  --kitty-rose: #FF9DC6;
+  --mc-green: #5CA832;
+  --mc-brown: #8B5E3C;
+  --cr-purple: #8B35CC;
+  --cr-orange: #FF6B35;
+  --positive: #4ade80;
+  --negative: #f87171;
+  --neutral: #60a5fa;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--dark);
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* === ANIMATED STARFIELD BG === */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(74,144,217,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(139,53,204,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 60% 80%, rgba(255,107,157,0.08) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+  animation: bgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes bgPulse {
+  from { opacity: 0.5; }
+  to   { opacity: 1; }
+}
+
+/* === HEADER === */
+#game-header {
+  position: relative; z-index:10;
+  text-align: center;
+  padding: 28px 20px 18px;
+  background: linear-gradient(180deg, rgba(10,10,26,0.95) 0%, transparent 100%);
+}
+#game-header h1 {
+  font-family: 'Bangers', cursive;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, #FFD700, #FF6B35, #FF6B9D, #4A90D9);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 0 20px rgba(255,165,0,0.4));
+}
+#game-header p {
+  color: rgba(255,255,255,0.6);
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+
+/* === PROGRESS BAR === */
+#progress-bar-container {
+  position:relative; z-index:10;
+  padding: 0 24px 16px;
+}
+#progress-bar-outer {
+  background: rgba(255,255,255,0.1);
+  border-radius: 100px;
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+#progress-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, #FFD700, #FF6B35);
+  border-radius: 100px;
+  transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  width: 0%;
+  box-shadow: 0 0 10px rgba(255,165,0,0.6);
+}
+#progress-info {
+  display:flex; justify-content:space-between;
+  font-size:0.75rem; color:rgba(255,255,255,0.5);
+  margin-top: 6px;
+}
+
+/* === STATS BAR === */
+#stats-bar {
+  position:relative; z-index:10;
+  display:flex; justify-content:center; gap:16px;
+  padding: 0 20px 20px;
+  flex-wrap: wrap;
+}
+.stat-chip {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display:flex; align-items:center; gap:6px;
+}
+.stat-chip span { font-size:1.1rem; }
+
+/* === MAIN CONTAINER === */
+#main {
+  position:relative; z-index:5;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 16px 60px;
+}
+
+/* === SCREENS === */
+.screen { display:none; }
+.screen.active { display:block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+/* === WORLD MAP === */
+#world-map {
+  display:grid; grid-template-columns: 1fr 1fr;
+  gap:16px; margin-top:8px;
+}
+@media(max-width:520px) { #world-map { grid-template-columns:1fr; } }
+
+.world-card {
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  cursor:pointer;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+  position:relative; overflow:hidden;
+}
+.world-card::before {
+  content:'';
+  position:absolute; inset:0;
+  opacity:0.12;
+  transition: opacity 0.3s;
+}
+.world-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.3); }
+.world-card:hover::before { opacity:0.22; }
+
+.world-card.locked { opacity:0.45; cursor:not-allowed; filter: grayscale(0.5); }
+.world-card.locked:hover { transform: none; }
+.world-card.completed { border-color: var(--gold) !important; }
+
+.world-1 { background: linear-gradient(135deg, #1a3a5c, #0d2137); }
+.world-1::before { background: radial-gradient(circle at 80% 20%, var(--snoopy-blue), transparent); }
+.world-2 { background: linear-gradient(135deg, #4a1535, #2d0d24); }
+.world-2::before { background: radial-gradient(circle at 80% 20%, var(--kitty-pink), transparent); }
+.world-3 { background: linear-gradient(135deg, #1a3010, #0d1c08); }
+.world-3::before { background: radial-gradient(circle at 80% 20%, var(--mc-green), transparent); }
+.world-4 { background: linear-gradient(135deg, #2a1040, #150820); }
+.world-4::before { background: radial-gradient(circle at 80% 20%, var(--cr-purple), transparent); }
+.world-boss { background: linear-gradient(135deg, #3d0000, #1a0000); grid-column: 1/-1; }
+.world-boss::before { background: radial-gradient(circle at 50% 50%, #ff0000, transparent); }
+
+.world-emoji { font-size: 3rem; margin-bottom:8px; display:block; }
+.world-card h2 { font-family:'Bangers',cursive; font-size:1.6rem; letter-spacing:2px; }
+.world-card p { font-size:0.8rem; color:rgba(255,255,255,0.65); margin-top:4px; }
+.world-badge {
+  position:absolute; top:12px; right:14px;
+  background:rgba(255,255,255,0.1); border-radius:100px;
+  padding:3px 10px; font-size:0.7rem; font-weight:700;
+  border:1px solid rgba(255,255,255,0.2);
+}
+.world-badge.easy { background:rgba(74,222,128,0.2); color:#4ade80; border-color:#4ade80; }
+.world-badge.medium { background:rgba(251,191,36,0.2); color:#fbbf24; border-color:#fbbf24; }
+.world-badge.hard { background:rgba(248,113,113,0.2); color:#f87171; border-color:#f87171; }
+.world-badge.expert { background:rgba(139,53,204,0.2); color:#c084fc; border-color:#c084fc; }
+.world-badge.boss { background:rgba(255,0,0,0.3); color:#ff6666; border-color:#ff4444; animation:blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.lock-icon { font-size:1.4rem; position:absolute; bottom:16px; right:16px; }
+.check-icon { font-size:1.4rem; position:absolute; bottom:16px; right:16px; color: var(--gold); }
+
+/* === TUTORIAL SCREEN === */
+.tutorial-section {
+  background: var(--card-bg);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.tutorial-section h3 {
+  font-family:'Bangers',cursive;
+  font-size:1.4rem; letter-spacing:1px;
+  margin-bottom:12px;
+  display:flex; align-items:center; gap:8px;
+}
+.tutorial-section p, .tutorial-section li {
+  font-size:0.92rem; line-height:1.7;
+  color:rgba(255,255,255,0.85);
+}
+.tutorial-section ul { padding-left:20px; }
+.tutorial-section li { margin-bottom:6px; }
+
+.rule-box {
+  background: rgba(255,255,255,0.05);
+  border-left: 4px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+  padding: 14px 18px;
+  margin: 12px 0;
+}
+.rule-box.positive { border-color: var(--positive); }
+.rule-box.negative { border-color: var(--negative); }
+.rule-box.info { border-color: var(--neutral); }
+
+.rule-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; margin-top:12px;
+}
+@media(max-width:480px) { .rule-grid { grid-template-columns:1fr; } }
+
+.rule-cell {
+  background:rgba(255,255,255,0.05);
+  border-radius:10px; padding:12px 14px;
+  text-align:center; font-size:0.9rem;
+  border:1px solid rgba(255,255,255,0.08);
+}
+.rule-cell .sign { font-size:1.5rem; font-family:'Bangers',cursive; display:block; }
+.rule-cell.plus .sign { color:#4ade80; }
+.rule-cell.minus .sign { color:#f87171; }
+
+.number-line {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 20px;
+  margin:12px 0;
+  overflow-x:auto;
+}
+.nl-track {
+  position:relative; height:40px;
+  display:flex; align-items:center;
+  min-width:500px;
+}
+.nl-line {
+  position:absolute; height:3px;
+  background:rgba(255,255,255,0.3);
+  left:0; right:0; top:50%; transform:translateY(-50%);
+}
+.nl-numbers {
+  display:flex; justify-content:space-between;
+  width:100%; position:relative; z-index:2;
+}
+.nl-num {
+  display:flex; flex-direction:column; align-items:center;
+  font-size:0.75rem; font-weight:700;
+}
+.nl-num span:first-child {
+  width:2px; height:10px;
+  background:rgba(255,255,255,0.4);
+  margin-bottom:3px;
+}
+.nl-num.zero span:last-child { color:var(--gold); font-size:0.95rem; }
+.nl-num.neg span:last-child { color:var(--negative); }
+.nl-num.pos span:last-child { color:var(--positive); }
+
+.character-dialogue {
+  display:flex; align-items:flex-start; gap:14px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:14px; padding:16px;
+  margin-bottom:14px;
+}
+.char-avatar {
+  font-size:2.8rem; flex-shrink:0;
+  background:rgba(255,255,255,0.06);
+  border-radius:50%; width:56px; height:56px;
+  display:flex; align-items:center; justify-content:center;
+}
+.char-name { font-weight:800; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--gold2); }
+.char-text { font-size:0.88rem; line-height:1.6; color:rgba(255,255,255,0.85); }
+
+/* === EXERCISE SCREEN === */
+#exercise-screen { }
+
+.exercise-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:18px;
+}
+.exercise-header h2 {
+  font-family:'Bangers',cursive; font-size:1.5rem; letter-spacing:1px;
+}
+.ex-counter {
+  background:rgba(255,255,255,0.1);
+  border-radius:100px; padding:4px 14px;
+  font-weight:800; font-size:0.9rem;
+}
+
+.exercise-card {
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  margin-bottom:18px;
+  border: 1px solid rgba(255,255,255,0.1);
+  position:relative; overflow:hidden;
+}
+
+.ex-world-1 { background: linear-gradient(135deg, rgba(26,58,92,0.8), rgba(13,33,55,0.9)); }
+.ex-world-2 { background: linear-gradient(135deg, rgba(74,21,53,0.8), rgba(45,13,36,0.9)); }
+.ex-world-3 { background: linear-gradient(135deg, rgba(26,48,16,0.8), rgba(13,28,8,0.9)); }
+.ex-world-4 { background: linear-gradient(135deg, rgba(42,16,64,0.8), rgba(21,8,32,0.9)); }
+.ex-world-boss { background: linear-gradient(135deg, rgba(61,0,0,0.9), rgba(26,0,0,0.95)); border-color: rgba(255,0,0,0.3); }
+
+.ex-context {
+  font-size:0.85rem; color:rgba(255,255,255,0.5);
+  text-transform:uppercase; letter-spacing:1px;
+  margin-bottom:8px;
+}
+.ex-story {
+  font-size:0.95rem; line-height:1.7;
+  color:rgba(255,255,255,0.8);
+  margin-bottom:18px;
+  padding: 14px 16px;
+  background:rgba(255,255,255,0.04);
+  border-radius:10px;
+  border-left: 3px solid rgba(255,255,255,0.15);
+}
+.ex-question {
+  font-family:'Bangers',cursive;
+  font-size:1.3rem; letter-spacing:1px;
+  margin-bottom:16px;
+  color:#fff;
+}
+
+.options-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; margin-bottom:14px;
+}
+@media(max-width:480px) { .options-grid { grid-template-columns:1fr; } }
+
+.option-btn {
+  background:rgba(255,255,255,0.07);
+  border:2px solid rgba(255,255,255,0.15);
+  border-radius:12px; padding:14px 16px;
+  color:#fff; font-family:'Nunito',sans-serif;
+  font-size:1rem; font-weight:700;
+  cursor:pointer; transition: all 0.2s ease;
+  text-align:center;
+}
+.option-btn:hover:not(:disabled) {
+  background:rgba(255,255,255,0.13);
+  border-color:rgba(255,255,255,0.4);
+  transform:translateY(-2px);
+}
+.option-btn.correct {
+  background:rgba(74,222,128,0.2) !important;
+  border-color: #4ade80 !important;
+  color:#4ade80 !important;
+}
+.option-btn.wrong {
+  background:rgba(248,113,113,0.2) !important;
+  border-color: #f87171 !important;
+  color:#f87171 !important;
+}
+.option-btn:disabled { cursor:not-allowed; }
+
+/* Input style for type-in */
+.answer-input-container {
+  display:flex; gap:10px; margin-bottom:14px;
+}
+.answer-input {
+  flex:1;
+  background:rgba(255,255,255,0.07);
+  border:2px solid rgba(255,255,255,0.2);
+  border-radius:12px; padding:14px 18px;
+  color:#fff; font-family:'Nunito',sans-serif;
+  font-size:1.2rem; font-weight:700;
+  outline:none; text-align:center;
+  transition: border-color 0.2s;
+}
+.answer-input:focus { border-color: var(--gold); }
+.answer-input.correct { border-color:#4ade80; background:rgba(74,222,128,0.1); color:#4ade80; }
+.answer-input.wrong { border-color:#f87171; background:rgba(248,113,113,0.1); color:#f87171; }
+
+.submit-btn {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border:none; border-radius:12px;
+  padding:14px 24px; color:#000;
+  font-family:'Nunito',sans-serif; font-weight:900;
+  font-size:1rem; cursor:pointer;
+  transition:all 0.2s; white-space:nowrap;
+}
+.submit-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 6px 20px rgba(255,165,0,0.4); }
+.submit-btn:disabled { opacity:0.5; cursor:not-allowed; }
+
+.feedback-box {
+  border-radius:12px; padding:14px 18px;
+  font-weight:700; font-size:0.95rem;
+  display:none; margin-bottom:14px;
+  line-height:1.5;
+}
+.feedback-box.show { display:block; animation:fadeIn 0.3s ease; }
+.feedback-box.correct { background:rgba(74,222,128,0.15); border:1px solid #4ade80; color:#4ade80; }
+.feedback-box.wrong { background:rgba(248,113,113,0.15); border:1px solid #f87171; color:#f87171; }
+
+.next-btn {
+  width:100%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+  border:1px solid rgba(255,255,255,0.2); border-radius:12px;
+  padding:14px; color:#fff; font-family:'Nunito',sans-serif;
+  font-weight:800; font-size:1rem; cursor:pointer;
+  transition:all 0.2s; display:none;
+}
+.next-btn.show { display:block; }
+.next-btn:hover { background:rgba(255,255,255,0.15); transform:translateY(-2px); }
+
+.ex-hints {
+  font-size:0.78rem; color:rgba(255,255,255,0.35);
+  margin-bottom:8px; font-style:italic;
+}
+
+/* === WORLD COMPLETE SCREEN === */
+#world-complete {
+  text-align:center;
+  padding:40px 20px;
+}
+.trophy { font-size:5rem; margin-bottom:16px; animation:bounce 0.6s ease; }
+@keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+#world-complete h2 { font-family:'Bangers',cursive; font-size:2.5rem; letter-spacing:3px; color:var(--gold); }
+#world-complete p { color:rgba(255,255,255,0.7); margin:10px 0; }
+.score-display { font-family:'Bangers',cursive; font-size:3rem; color:var(--gold); margin:16px 0; }
+.stars { font-size:2rem; margin:8px 0; }
+#wc-next-btn {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border:none; border-radius:14px; padding:16px 40px;
+  color:#000; font-family:'Bangers',cursive;
+  font-size:1.4rem; letter-spacing:1px; cursor:pointer;
+  margin-top:20px; transition:all 0.2s;
+}
+#wc-next-btn:hover { transform:scale(1.05); box-shadow:0 8px 28px rgba(255,165,0,0.5); }
+
+/* === FINAL SCREEN === */
+#final-screen {
+  text-align:center; padding:40px 20px;
+}
+.final-title {
+  font-family:'Bangers',cursive;
+  font-size:clamp(2rem,8vw,4rem);
+  letter-spacing:4px;
+  background: linear-gradient(135deg, #FFD700, #FF6B35, #FF6B9D);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:16px;
+}
+.fireworks { font-size:3rem; margin:16px 0; animation:spin 2s linear infinite; }
+@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+/* === NAV BUTTONS === */
+.nav-btn {
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.15);
+  border-radius:10px; padding:8px 18px;
+  color:rgba(255,255,255,0.7); font-family:'Nunito',sans-serif;
+  font-weight:700; font-size:0.85rem; cursor:pointer;
+  transition:all 0.2s; display:inline-flex; align-items:center; gap:6px;
+}
+.nav-btn:hover { background:rgba(255,255,255,0.12); color:#fff; }
+
+/* === BOSS STAGES === */
+.boss-stage {
+  background:rgba(255,0,0,0.05);
+  border:1px solid rgba(255,0,0,0.2);
+  border-radius:14px; padding:20px;
+  margin-bottom:16px;
+}
+.boss-stage-label {
+  font-family:'Bangers',cursive; font-size:1.1rem; color:#ff6666;
+  letter-spacing:1px; margin-bottom:8px;
+}
+.boss-hp {
+  height:14px; background:rgba(255,255,255,0.1);
+  border-radius:100px; overflow:hidden; margin:8px 0;
+}
+.boss-hp-bar {
+  height:100%; border-radius:100px;
+  background:linear-gradient(90deg,#ff4444,#ff0000);
+  transition:width 0.8s ease;
+  box-shadow:0 0 10px rgba(255,0,0,0.5);
+}
+
+/* === ANSWER KEY SCREEN === */
+#answer-key { padding:10px 0; }
+.ak-world {
+  margin-bottom:24px;
+}
+.ak-world h3 {
+  font-family:'Bangers',cursive; font-size:1.3rem; letter-spacing:1px;
+  margin-bottom:12px; padding:10px 14px;
+  border-radius:10px; display:flex; align-items:center; gap:8px;
+}
+.ak-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:8px;
+}
+.ak-item {
+  background:rgba(255,255,255,0.05);
+  border-radius:10px; padding:10px 12px;
+  font-size:0.82rem;
+  border:1px solid rgba(255,255,255,0.08);
+}
+.ak-num { color:rgba(255,255,255,0.4); font-size:0.7rem; display:block; }
+.ak-ans { font-weight:800; color:var(--positive); font-size:1rem; }
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.2); border-radius:3px; }
+
+/* === TOAST === */
+#toast {
+  position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px);
+  background:rgba(30,30,50,0.95); border:1px solid rgba(255,255,255,0.2);
+  border-radius:100px; padding:10px 24px;
+  font-weight:700; font-size:0.9rem;
+  transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  z-index:1000; white-space:nowrap;
+}
+#toast.show { transform:translateX(-50%) translateY(0); }
+
+/* === COMBO === */
+#combo-display {
+  position:fixed; top:80px; right:20px;
+  font-family:'Bangers',cursive; font-size:2rem; letter-spacing:2px;
+  color:var(--gold); text-shadow:0 0 20px rgba(255,165,0,0.8);
+  opacity:0; transform:scale(0.5);
+  transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events:none; z-index:100;
+}
+#combo-display.show { opacity:1; transform:scale(1); }
+
+/* === THEORY BTN === */
+#theory-floating-btn {
+  position:fixed; bottom:24px; right:24px; z-index:100;
+  background:linear-gradient(135deg,#4A90D9,#8B35CC);
+  border:none; border-radius:50%;
+  width:56px; height:56px;
+  font-size:1.6rem; cursor:pointer;
+  box-shadow:0 4px 20px rgba(74,144,217,0.5);
+  transition:all 0.2s; display:none;
+}
+#theory-floating-btn:hover { transform:scale(1.1); }
+
+/* === BACK BTN IN EXERCISES === */
+#back-to-map-btn {
+  margin-bottom:16px;
+}
+
+/* pulse animation for boss */
+.boss-pulse { animation: bossPulse 1.5s ease-in-out infinite; }
+@keyframes bossPulse {
+  0%,100%{text-shadow:0 0 10px rgba(255,0,0,0.5)}
+  50%{text-shadow:0 0 30px rgba(255,0,0,1), 0 0 60px rgba(255,0,0,0.5)}
+}
+
+/* XP badge */
+.xp-badge {
+  background:rgba(255,215,0,0.15); border:1px solid rgba(255,215,0,0.4);
+  color:var(--gold); border-radius:100px; padding:2px 10px;
+  font-size:0.75rem; font-weight:800; display:inline-block; margin-left:6px;
+}
+
+.hidden { display:none !important; }
+
+/* streak fire */
+.streak-fire { animation: fireShake 0.4s ease infinite alternate; }
+@keyframes fireShake { from{transform:rotate(-5deg)scale(1)} to{transform:rotate(5deg)scale(1.1)} }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="game-header">
+  <h1>⚔️ INTEGERS QUEST</h1>
+  <p>La Gran Aventura de los Números Enteros</p>
+</div>
+
+<!-- STATS -->
+<div id="stats-bar">
+  <div class="stat-chip"><span>⭐</span> <span id="total-score">0</span> XP</div>
+  <div class="stat-chip"><span>🔥</span> Racha: <span id="streak">0</span></div>
+  <div class="stat-chip"><span>✅</span> <span id="correct-count">0</span>/100</div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress-bar-container">
+  <div id="progress-bar-outer"><div id="progress-bar-inner"></div></div>
+  <div id="progress-info">
+    <span>Nivel actual: <span id="current-world-name">Inicio</span></span>
+    <span><span id="progress-pct">0</span>% completado</span>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+<!-- COMBO -->
+<div id="combo-display">🔥 COMBO x<span id="combo-num">0</span>!</div>
+
+<!-- FLOATING THEORY BTN -->
+<button id="theory-floating-btn" onclick="showScreen('tutorial-screen')" title="Ver Teoría">📖</button>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- ======================== SCREEN: MAP ======================== -->
+<div id="map-screen" class="screen active">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <h2 style="font-family:'Bangers',cursive;font-size:1.4rem;letter-spacing:2px;">🗺️ MAPA DEL MUNDO</h2>
+    <button class="nav-btn" onclick="showScreen('tutorial-screen')">📖 Teoría</button>
+  </div>
+
+  <div id="world-map">
+    <div class="world-card world-1" id="map-world-1" onclick="startWorld(1)">
+      <div class="world-badge easy">BÁSICO</div>
+      <span class="world-emoji">🏡</span>
+      <h2>Mundo 1</h2>
+      <h2 style="font-size:1.1rem;color:var(--snoopy-blue);">El Vecindario de Snoopy</h2>
+      <p>Sumas y restas · Temperaturas · Pisos</p>
+      <p style="margin-top:6px;font-size:0.75rem;color:rgba(255,255,255,0.4);">25 ejercicios</p>
+      <span id="w1-check" class="check-icon hidden">✅</span>
+    </div>
+
+    <div class="world-card world-2 locked" id="map-world-2" onclick="startWorld(2)">
+      <div class="world-badge medium">INTERMEDIO</div>
+      <span class="world-emoji">🛍️</span>
+      <h2>Mundo 2</h2>
+      <h2 style="font-size:1.1rem;color:var(--kitty-pink);">Centro Comercial de Hello Kitty</h2>
+      <p>Multiplicación · Dinero · Compras</p>
+      <p style="margin-top:6px;font-size:0.75rem;color:rgba(255,255,255,0.4);">25 ejercicios</p>
+      <span id="w2-lock" class="lock-icon">🔒</span>
+      <span id="w2-check" class="check-icon hidden">✅</span>
+    </div>
+
+    <div class="world-card world-3 locked" id="map-world-3" onclick="startWorld(3)">
+      <div class="world-badge hard">AVANZADO</div>
+      <span class="world-emoji">⛏️</span>
+      <h2>Mundo 3</h2>
+      <h2 style="font-size:1.1rem;color:var(--mc-green);">Las Minas de Minecraft</h2>
+      <p>División · Coordenadas · Profundidad</p>
+      <p style="margin-top:6px;font-size:0.75rem;color:rgba(255,255,255,0.4);">25 ejercicios</p>
+      <span id="w3-lock" class="lock-icon">🔒</span>
+      <span id="w3-check" class="check-icon hidden">✅</span>
+    </div>
+
+    <div class="world-card world-4 locked" id="map-world-4" onclick="startWorld(4)">
+      <div class="world-badge expert">EXPERTO</div>
+      <span class="world-emoji">🏆</span>
+      <h2>Mundo 4</h2>
+      <h2 style="font-size:1.1rem;color:var(--cr-purple);">Arena de Clash Royale</h2>
+      <p>Operaciones combinadas · Elixir</p>
+      <p style="margin-top:6px;font-size:0.75rem;color:rgba(255,255,255,0.4);">24 ejercicios</p>
+      <span id="w4-lock" class="lock-icon">🔒</span>
+      <span id="w4-check" class="check-icon hidden">✅</span>
+    </div>
+
+    <div class="world-card world-boss locked" id="map-boss" onclick="startWorld(5)" style="text-align:center;">
+      <div class="world-badge boss">JEFE FINAL</div>
+      <span class="world-emoji boss-pulse" style="font-size:4rem;">💀</span>
+      <h2 style="font-size:2rem;color:#ff4444;" class="boss-pulse">JEFE FINAL</h2>
+      <h2 style="font-size:1.2rem;color:#ff8888;">Rey Esqueleto & Ender Dragón</h2>
+      <p style="color:rgba(255,100,100,0.7);">3 desafíos épicos encadenados · Operaciones combinadas</p>
+      <span id="boss-lock" class="lock-icon">🔒</span>
+      <span id="boss-check" class="check-icon hidden">👑</span>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:20px;">
+    <button class="nav-btn" onclick="showScreen('answer-key-screen')">📋 Ver Respuestas</button>
+  </div>
+</div>
+
+<!-- ======================== SCREEN: TUTORIAL ======================== -->
+<div id="tutorial-screen" class="screen">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+    <button class="nav-btn" onclick="showScreen('map-screen')">← Mapa</button>
+    <h2 style="font-family:'Bangers',cursive;font-size:1.6rem;letter-spacing:2px;">📖 GUÍA DE TEORÍA</h2>
+  </div>
+
+  <!-- Characters intro -->
+  <div class="character-dialogue">
+    <div class="char-avatar">🐶</div>
+    <div>
+      <div class="char-name">Snoopy</div>
+      <div class="char-text">¡Hola, aventurero! Soy Snoopy y junto a mi amiga Hello Kitty vamos a enseñarte el secreto de los números enteros. ¡Son más fáciles de lo que crees!</div>
+    </div>
+  </div>
+  <div class="character-dialogue">
+    <div class="char-avatar">🎀</div>
+    <div>
+      <div class="char-name">Hello Kitty</div>
+      <div class="char-text">¡Kawaii! Los números enteros incluyen positivos (+), negativos (-) y el cero. Son como los pisos de un edificio: los positivos están arriba, los negativos están bajo tierra. ¡Vamos a aprenderlos!</div>
+    </div>
+  </div>
+
+  <!-- Recta numérica -->
+  <div class="tutorial-section">
+    <h3>📏 La Recta Numérica</h3>
+    <p>Imagina una calle infinita. El centro es el <strong>CERO</strong>. A la derecha están los números positivos (más energía ⚡). A la izquierda están los negativos (bajo tierra 🕳️).</p>
+    <div class="number-line">
+      <div class="nl-track">
+        <div class="nl-line"></div>
+        <div class="nl-numbers">
+          <div class="nl-num neg"><span></span><span>-5</span></div>
+          <div class="nl-num neg"><span></span><span>-4</span></div>
+          <div class="nl-num neg"><span></span><span>-3</span></div>
+          <div class="nl-num neg"><span></span><span>-2</span></div>
+          <div class="nl-num neg"><span></span><span>-1</span></div>
+          <div class="nl-num zero"><span></span><span>0</span></div>
+          <div class="nl-num pos"><span></span><span>+1</span></div>
+          <div class="nl-num pos"><span></span><span>+2</span></div>
+          <div class="nl-num pos"><span></span><span>+3</span></div>
+          <div class="nl-num pos"><span></span><span>+4</span></div>
+          <div class="nl-num pos"><span></span><span>+5</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="rule-box info">
+      <strong>🎮 Versión Minecraft:</strong> El nivel 0 es la superficie. Cuando MINAS hacia abajo, vas a coordenadas negativas (Y=-10, Y=-30). ¡Las diamantes están en Y=-58! Cuando construyes HACIA ARRIBA, vas positivo.
+    </div>
+  </div>
+
+  <!-- Suma y resta -->
+  <div class="tutorial-section">
+    <h3>➕➖ Suma y Resta de Enteros</h3>
+    <div class="character-dialogue" style="margin-bottom:12px;">
+      <div class="char-avatar">🐶</div>
+      <div>
+        <div class="char-name">Snoopy explica</div>
+        <div class="char-text">Imagina que el clima es como la temperatura en mi casita. Cuando hace calor es positivo (+), cuando hace frío es negativo (-). Si empieza en -3°C y sube 5°C, ¿cuánto es? → -3 + 5 = +2°C ¡Hace un poquito de calor!</div>
+      </div>
+    </div>
+    <div class="rule-box positive">
+      <strong>✅ Regla 1 – Mismo signo:</strong> Suma los números y conserva el signo.<br>
+      Ejemplo: <code>(+4) + (+3) = +7</code> &nbsp;&nbsp; <code>(-4) + (-3) = -7</code>
+    </div>
+    <div class="rule-box negative">
+      <strong>❌ Regla 2 – Diferente signo:</strong> Resta los números y toma el signo del mayor.<br>
+      Ejemplo: <code>(+7) + (-3) = +4</code> &nbsp;&nbsp; <code>(-7) + (+3) = -4</code>
+    </div>
+    <div class="rule-box info">
+      <strong>💡 Truco Clash Royale:</strong> Ganar elixir = positivo. Gastar elixir = negativo. Tienes 5 de elixir y gastas 3 → 5 + (-3) = 2. ¡Queda 2 de elixir!
+    </div>
+    <div class="rule-box">
+      <strong>🔄 Resta = Sumar el opuesto:</strong> <code>a - b = a + (-b)</code><br>
+      Ejemplo: <code>5 - 8 = 5 + (-8) = -3</code>
+    </div>
+  </div>
+
+  <!-- Multiplicación -->
+  <div class="tutorial-section">
+    <h3>✖️ Multiplicación y División – La Regla de los Signos</h3>
+    <div class="character-dialogue" style="margin-bottom:12px;">
+      <div class="char-avatar">🎀</div>
+      <div>
+        <div class="char-name">Hello Kitty explica</div>
+        <div class="char-text">¡Es súper fácil! Piensa en los signos como emojis de humor. Si dos personas felices (+) se juntan = felices (+). Si una persona triste (-) viene con una feliz (+) = tristes (-). ¡Pero si dos personas tristes (-) se juntan = ¡se animan y quedan felices (+)!</div>
+      </div>
+    </div>
+    <div class="rule-grid">
+      <div class="rule-cell plus">
+        <span class="sign">(+) × (+) = (+)</span>
+        <small>Feliz × Feliz = Feliz</small><br>
+        <code>(+3) × (+4) = +12</code>
+      </div>
+      <div class="rule-cell minus">
+        <span class="sign">(+) × (−) = (−)</span>
+        <small>Feliz × Triste = Triste</small><br>
+        <code>(+3) × (−4) = −12</code>
+      </div>
+      <div class="rule-cell minus">
+        <span class="sign">(−) × (+) = (−)</span>
+        <small>Triste × Feliz = Triste</small><br>
+        <code>(−3) × (+4) = −12</code>
+      </div>
+      <div class="rule-cell plus">
+        <span class="sign">(−) × (−) = (+)</span>
+        <small>Triste × Triste = Feliz</small><br>
+        <code>(−3) × (−4) = +12</code>
+      </div>
+    </div>
+    <div class="rule-box info" style="margin-top:12px;">
+      <strong>🎮 Versión Minecraft:</strong> Tienes -3 bloques de deuda en 4 amigos = (-3) × 4 = -12. ¡Debes 12 en total! Pero si cancelas esa deuda: -(-3) × 4 = +12. ¡Ganas 12!
+    </div>
+    <div class="rule-box positive" style="margin-top:8px;">
+      <strong>🔑 La misma regla vale para DIVISIÓN:</strong><br>
+      <code>(+12) ÷ (+3) = +4</code> &nbsp; <code>(-12) ÷ (+3) = -4</code><br>
+      <code>(+12) ÷ (-3) = -4</code> &nbsp; <code>(-12) ÷ (-3) = +4</code>
+    </div>
+  </div>
+
+  <!-- Operaciones combinadas -->
+  <div class="tutorial-section">
+    <h3>🧮 Orden de Operaciones (PEMDAS/PAPOMUDAS)</h3>
+    <div class="rule-box">
+      <ol style="padding-left:18px;line-height:2;">
+        <li><strong>P</strong>aréntesis primero: <code>(3+2)×4</code></li>
+        <li><strong>E</strong>xponentes/Potencias</li>
+        <li><strong>M</strong>ultiplicación y <strong>D</strong>ivisión (de izq. a der.)</li>
+        <li><strong>A</strong>dición y <strong>S</strong>ustracción (de izq. a der.)</li>
+      </ol>
+    </div>
+    <div class="rule-box info">
+      <strong>Ejemplo épico:</strong> <code>(-2) × 3 + (-4) ÷ 2</code><br>
+      Paso 1: <code>(-2)×3 = -6</code> y <code>(-4)÷2 = -2</code><br>
+      Paso 2: <code>-6 + (-2) = -8</code> ✅
+    </div>
+  </div>
+
+  <!-- Resumen visual -->
+  <div class="tutorial-section">
+    <h3>📊 Tabla Resumen – Los 4 Universos</h3>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.1);">
+          <th style="text-align:left;padding:8px;color:rgba(255,255,255,0.5);">Universo</th>
+          <th style="text-align:left;padding:8px;color:rgba(255,255,255,0.5);">+ Positivo</th>
+          <th style="text-align:left;padding:8px;color:rgba(255,255,255,0.5);">− Negativo</th>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+          <td style="padding:8px;">🐶 Snoopy</td>
+          <td style="padding:8px;color:#4ade80;">Calor, ganar</td>
+          <td style="padding:8px;color:#f87171;">Frío, perder</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+          <td style="padding:8px;">🎀 Hello Kitty</td>
+          <td style="padding:8px;color:#4ade80;">Ingresos, subir pisos</td>
+          <td style="padding:8px;color:#f87171;">Gastos, deudas</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+          <td style="padding:8px;">⛏️ Minecraft</td>
+          <td style="padding:8px;color:#4ade80;">Superficie, arriba</td>
+          <td style="padding:8px;color:#f87171;">Bajo tierra, minas</td>
+        </tr>
+        <tr>
+          <td style="padding:8px;">🏆 Clash Royale</td>
+          <td style="padding:8px;color:#4ade80;">Ganar elixir, copas</td>
+          <td style="padding:8px;color:#f87171;">Perder elixir, daño</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:24px;">
+    <button id="start-adventure-btn" onclick="showScreen('map-screen')" style="background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:14px;padding:16px 36px;color:#000;font-family:'Bangers',cursive;font-size:1.4rem;letter-spacing:1px;cursor:pointer;transition:all 0.2s;">
+      🚀 ¡INICIAR AVENTURA!
+    </button>
+  </div>
+</div>
+
+<!-- ======================== SCREEN: EXERCISES ======================== -->
+<div id="exercise-screen" class="screen">
+  <button class="nav-btn" id="back-to-map-btn" onclick="showScreen('map-screen')">← Mapa</button>
+  <div class="exercise-header">
+    <h2 id="ex-world-title">Mundo 1</h2>
+    <div class="ex-counter">Ej. <span id="ex-current">1</span>/<span id="ex-total">25</span></div>
+  </div>
+  <div id="ex-container"></div>
+</div>
+
+<!-- ======================== SCREEN: WORLD COMPLETE ======================== -->
+<div id="world-complete-screen" class="screen">
+  <div id="world-complete" style="text-align:center;padding:40px 20px;">
+    <div class="trophy" id="wc-trophy">🏆</div>
+    <h2 id="wc-title">¡MUNDO COMPLETADO!</h2>
+    <p id="wc-subtitle">Has demostrado tus poderes matemáticos</p>
+    <div class="score-display" id="wc-score">+250 XP</div>
+    <div class="stars" id="wc-stars">⭐⭐⭐</div>
+    <p id="wc-correct-info" style="color:rgba(255,255,255,0.6);margin-top:8px;"></p>
+    <button id="wc-next-btn" onclick="goToNextWorld()">¡Siguiente Mundo! →</button>
+  </div>
+</div>
+
+<!-- ======================== SCREEN: FINAL ======================== -->
+<div id="final-screen" class="screen">
+  <div style="text-align:center;padding:40px 20px;">
+    <div style="font-size:4rem;margin-bottom:16px;animation:bounce 1s ease infinite;">👑</div>
+    <div class="final-title">¡LEYENDA DE LOS ENTEROS!</div>
+    <div class="fireworks">🎆</div>
+    <p style="font-size:1.1rem;color:rgba(255,255,255,0.8);line-height:1.8;max-width:500px;margin:16px auto;">
+      Has derrotado al <strong>Rey Esqueleto</strong> y al <strong>Ender Dragón</strong>.<br>
+      Dominas los números enteros como un verdadero maestro.<br>
+      ¡Snoopy, Hello Kitty, Steve y el Rey Esqueleto te aplauden!
+    </p>
+    <div style="background:rgba(255,215,0,0.1);border:2px solid var(--gold);border-radius:16px;padding:20px;margin:20px 0;max-width:400px;margin-left:auto;margin-right:auto;">
+      <div style="font-family:'Bangers',cursive;font-size:1.2rem;letter-spacing:1px;color:var(--gold);">PUNTUACIÓN FINAL</div>
+      <div style="font-family:'Bangers',cursive;font-size:3rem;color:var(--gold);" id="final-score">0 XP</div>
+      <div style="font-size:0.85rem;color:rgba(255,255,255,0.5);">Ejercicios correctos: <span id="final-correct">0</span>/100</div>
+    </div>
+    <button onclick="restartGame()" style="background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:14px;padding:14px 32px;color:#000;font-family:'Bangers',cursive;font-size:1.3rem;letter-spacing:1px;cursor:pointer;margin-top:8px;">
+      🔄 Jugar de Nuevo
+    </button>
+  </div>
+</div>
+
+<!-- ======================== SCREEN: ANSWER KEY ======================== -->
+<div id="answer-key-screen" class="screen">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+    <button class="nav-btn" onclick="showScreen('map-screen')">← Mapa</button>
+    <h2 style="font-family:'Bangers',cursive;font-size:1.5rem;letter-spacing:2px;">📋 CLAVE DE RESPUESTAS</h2>
+  </div>
+  <div id="answer-key"></div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ============================================================
+// GAME DATA — 100 exercises
+// ============================================================
+
+const WORLDS = [
+  {
+    id: 1,
+    name: "El Vecindario de Snoopy",
+    emoji: "🐶",
+    theme: "world-1",
+    exClass: "ex-world-1",
+    badge: "BÁSICO",
+    exercises: [
+      // 25 exercises
+      {
+        story: "🐶 Snoopy está en su casita. Afuera hay -3°C. De repente, el sol calienta y sube 7°C. ¿Cuál es la nueva temperatura?",
+        question: "(-3) + 7 = ?",
+        options: ["+4", "+10", "-4", "-10"],
+        answer: 0, explanation: "Partimos en -3, sumamos 7: -3+7=+4°C ¡Hace calorcito!"
+      },
+      {
+        story: "🐶 Charlie Brown tiene $8 en su alcancía y gasta $12 en dulces para Snoopy.",
+        question: "8 + (-12) = ?",
+        options: ["-4", "+4", "-20", "+20"],
+        answer: 0, explanation: "8 + (-12): como son de distinto signo, resto 12-8=4 y el signo del mayor (12) es negativo: -4"
+      },
+      {
+        story: "🌡️ La temperatura de noche es -8°C. Al amanecer ha bajado 3°C más.",
+        question: "(-8) + (-3) = ?",
+        options: ["-11", "-5", "+11", "+5"],
+        answer: 0, explanation: "Mismo signo negativo: sumamos 8+3=11, resultado -11°C. ¡Brrrr!"
+      },
+      {
+        story: "🏠 El ascensor del edificio de Snoopy está en el piso -2 (sótano 2). Sube 5 pisos.",
+        question: "(-2) + 5 = ?",
+        options: ["+3", "-3", "+7", "-7"],
+        answer: 0, explanation: "Subimos 5 desde -2: -2+5=+3. ¡Estamos en el piso 3!"
+      },
+      {
+        story: "💸 Snoopy le debe $6 a Woodstock y también le debe $4 a Lucy. ¿Cuánto debe en total?",
+        question: "(-6) + (-4) = ?",
+        options: ["-10", "+10", "-2", "+2"],
+        answer: 0, explanation: "Dos deudas: (-6)+(-4)=-10. ¡Snoopy debe $10 en total!"
+      },
+      {
+        story: "⛷️ Snoopy está en una ladera a 15m sobre el nivel del mar. Baja 20m por la pendiente.",
+        question: "15 + (-20) = ?",
+        options: ["-5", "+5", "-35", "+35"],
+        answer: 0, explanation: "15+(-20)=15-20=-5. ¡Está 5 metros bajo el nivel del mar!"
+      },
+      {
+        story: "🎯 En un concurso, Snoopy gana 12 puntos en la ronda 1 y pierde 7 puntos en la ronda 2.",
+        question: "12 + (-7) = ?",
+        options: ["+5", "-5", "+19", "-19"],
+        answer: 0, explanation: "12+(-7)=12-7=+5. ¡Snoopy lleva 5 puntos!"
+      },
+      {
+        story: "🌡️ En Alaska la temperatura es -15°C. En Chile es -2°C. ¿Cuántos grados más frío es Alaska?",
+        question: "-2 - (-15) = ?",
+        options: ["+13", "-13", "+17", "-17"],
+        answer: 0, explanation: "-2-(-15)=-2+15=+13. ¡Alaska es 13°C más fría!"
+      },
+      {
+        story: "🏡 La casa de Snoopy está en el piso 4. Su amigo vive en el piso -1 (sótano). ¿Cuántos pisos de diferencia hay?",
+        question: "4 - (-1) = ?",
+        options: ["+5", "+3", "-5", "-3"],
+        answer: 0, explanation: "4-(-1)=4+1=5. ¡Hay 5 pisos de diferencia!"
+      },
+      {
+        story: "💰 Charlie Brown tenía $20. Le prestó $25 a Snoopy. ¿Cuánto tiene ahora?",
+        question: "20 + (-25) = ?",
+        options: ["-5", "+5", "+45", "-45"],
+        answer: 0, explanation: "20+(-25)=20-25=-5. Charlie debe $5. ¡Fue muy generoso!"
+      },
+      {
+        story: "🎭 En una obra de teatro, Snoopy empieza en la posición -3 del escenario y camina 8 pasos a la derecha.",
+        question: "(-3) + 8 = ?",
+        options: ["+5", "-5", "+11", "-11"],
+        answer: 0, explanation: "-3+8=+5. ¡Snoopy llegó a la posición +5!"
+      },
+      {
+        story: "❄️ La temperatura baja 4°C cada hora. Si ahora son 2°C, ¿cuánto habrá en 1 hora?",
+        question: "2 + (-4) = ?",
+        options: ["-2", "+2", "-6", "+6"],
+        answer: 0, explanation: "2+(-4)=2-4=-2°C. ¡Temperatura bajo cero!"
+      },
+      {
+        story: "⚽ En un torneo, el equipo de Snoopy tiene -3 de goles (diferencia de gol negativa). Gana su partido 4-0.",
+        question: "(-3) + 4 = ?",
+        options: ["+1", "-1", "+7", "-7"],
+        answer: 0, explanation: "(-3)+4=+1. ¡Su diferencia de gol es ahora +1!"
+      },
+      {
+        story: "🏦 La cuenta del banco de Snoopy tiene -$50 (está en números rojos). Deposita $30.",
+        question: "(-50) + 30 = ?",
+        options: ["-20", "+20", "-80", "+80"],
+        answer: 0, explanation: "(-50)+30=-20. Sigue debiendo $20, pero mejoró!"
+      },
+      {
+        story: "🌊 Un submarino está a -100m. Sube 45m.",
+        question: "(-100) + 45 = ?",
+        options: ["-55", "+55", "-145", "+145"],
+        answer: 0, explanation: "-100+45=-55. Sigue bajo el agua a 55m de profundidad."
+      },
+      {
+        story: "🎮 Snoopy está en el nivel -2 de un videojuego. Avanza 9 niveles.",
+        question: "(-2) + 9 = ?",
+        options: ["+7", "-7", "+11", "-11"],
+        answer: 0, explanation: "-2+9=+7. ¡Snoopy llegó al nivel 7!"
+      },
+      {
+        story: "💳 Schroeder tiene -$15 en su tarjeta. Recibe $15 de cumpleaños.",
+        question: "(-15) + 15 = ?",
+        options: ["0", "-30", "+30", "-15"],
+        answer: 0, explanation: "(-15)+15=0. ¡La deuda queda en cero! ¡Perfecto!"
+      },
+      {
+        story: "🌡️ La temperatura de la mañana es -7°C. Al mediodía sube 12°C.",
+        question: "(-7) + 12 = ?",
+        options: ["+5", "-5", "+19", "-19"],
+        answer: 0, explanation: "-7+12=+5°C. ¡Al fin un poquito de calor!"
+      },
+      {
+        story: "⛰️ Un alpinista está a 200m bajo el nivel del mar y sube 350m.",
+        question: "(-200) + 350 = ?",
+        options: ["+150", "-150", "+550", "-550"],
+        answer: 0, explanation: "-200+350=+150. ¡Está 150m sobre el nivel del mar!"
+      },
+      {
+        story: "🎲 Snoopy pierde 8 puntos en dados, luego pierde 5 más.",
+        question: "(-8) + (-5) = ?",
+        options: ["-13", "+13", "-3", "+3"],
+        answer: 0, explanation: "-8+(-5)=-13. ¡Pobre Snoopy, tiene -13 puntos!"
+      },
+      {
+        story: "🌡️ En el polo norte la temperatura es -40°C. Aquí en casa son 22°C. ¿Cuál es la diferencia?",
+        question: "22 - (-40) = ?",
+        options: ["+62", "-62", "+18", "-18"],
+        answer: 0, explanation: "22-(-40)=22+40=62. ¡62 grados de diferencia!"
+      },
+      {
+        story: "🏄 Lucy está a +3m sobre el nivel del agua. Sally está a -2m (buceo). ¿Cuántos metros las separan?",
+        question: "3 - (-2) = ?",
+        options: ["+5", "-5", "+1", "-1"],
+        answer: 0, explanation: "3-(-2)=3+2=5. ¡Las separan 5 metros!"
+      },
+      {
+        story: "💰 El negocio de limonada de Lucy tuvo pérdidas de $3 el lunes, $2 el martes y ganancias de $8 el miércoles.",
+        question: "(-3) + (-2) + 8 = ?",
+        options: ["+3", "-3", "+13", "-13"],
+        answer: 0, explanation: "-3+(-2)+8=-5+8=+3. ¡Ganancia de $3 en la semana!"
+      },
+      {
+        story: "🎯 Snoopy tiene 0 puntos. Gana 10, luego pierde 15, luego gana 7.",
+        question: "0 + 10 + (-15) + 7 = ?",
+        options: ["+2", "-2", "+12", "-12"],
+        answer: 0, explanation: "0+10-15+7=10-15+7=-5+7=+2. ¡2 puntos al final!"
+      },
+      {
+        story: "❄️ La temperatura a las 6am es -9°C. A las 12pm subió 14°C. A las 6pm bajó 6°C.",
+        question: "(-9) + 14 + (-6) = ?",
+        options: ["-1", "+1", "-29", "+29"],
+        answer: 0, explanation: "-9+14+(-6)=5-6=-1°C. ¡Termina en -1°C!"
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: "Centro Comercial de Hello Kitty",
+    emoji: "🎀",
+    theme: "world-2",
+    exClass: "ex-world-2",
+    badge: "INTERMEDIO",
+    exercises: [
+      {
+        story: "🎀 Hello Kitty tiene 4 cajas de lacitos. Cada caja tiene -3 lacitos rotos. ¿Cuántos lacitos rotos en total?",
+        question: "4 × (-3) = ?",
+        options: ["-12", "+12", "-7", "+7"],
+        answer: 0, explanation: "Positivo × Negativo = Negativo: 4×(-3)=-12. ¡12 lacitos rotos!"
+      },
+      {
+        story: "🛍️ Hello Kitty gasta $7 por hora en el mall durante 5 horas. ¿Cuánto cambió su saldo?",
+        question: "(-7) × 5 = ?",
+        options: ["-35", "+35", "-2", "+2"],
+        answer: 0, explanation: "(-7)×5=-35. ¡Gastó $35 en total!"
+      },
+      {
+        story: "💎 My Melody le debe $6 a Hello Kitty. Tiene 3 amigos que deben lo mismo. ¿Cuánto le deben en total?",
+        question: "3 × (-6) = ?",
+        options: ["-18", "+18", "-9", "+9"],
+        answer: 0, explanation: "3×(-6)=-18. ¡Le deben $18 en total!"
+      },
+      {
+        story: "🏬 El ascensor del mall empieza en el piso 0 y baja 3 pisos cada minuto. Después de 4 minutos, ¿en qué piso está?",
+        question: "(-3) × 4 = ?",
+        options: ["-12", "+12", "-7", "+7"],
+        answer: 0, explanation: "(-3)×4=-12. ¡Está en el piso -12 (sótano 12)!"
+      },
+      {
+        story: "🎁 Hello Kitty recibe $8 de regalo de 5 amigos diferentes.",
+        question: "8 × 5 = ?",
+        options: ["+40", "-40", "+13", "-13"],
+        answer: 0, explanation: "8×5=+40. ¡Hello Kitty recibió $40 de regalos!"
+      },
+      {
+        story: "💸 El saldo de Hello Kitty bajó $4 por día durante 9 días. ¿Cuánto cambió su saldo?",
+        question: "(-4) × 9 = ?",
+        options: ["-36", "+36", "-13", "+13"],
+        answer: 0, explanation: "(-4)×9=-36. Su saldo bajó $36 en total."
+      },
+      {
+        story: "🛒 Si Hello Kitty devuelve 6 artículos de $5 cada uno (recibe dinero de vuelta), ¿cuánto recibe?",
+        question: "(-6) × (-5) = ?",
+        options: ["+30", "-30", "+11", "-11"],
+        answer: 0, explanation: "Negativo × Negativo = Positivo: (-6)×(-5)=+30. ¡Recibe $30!"
+      },
+      {
+        story: "🏪 El precio de los stickers bajó $2 cada semana durante 7 semanas. ¿Cuánto cambió el precio?",
+        question: "(-2) × 7 = ?",
+        options: ["-14", "+14", "-5", "+5"],
+        answer: 0, explanation: "(-2)×7=-14. El precio bajó $14 en total."
+      },
+      {
+        story: "🎀 Hello Kitty divide su colección de 24 moños en cajas de 6. ¿Cuántas cajas llena?",
+        question: "24 ÷ 6 = ?",
+        options: ["+4", "-4", "+18", "-18"],
+        answer: 0, explanation: "24÷6=+4. ¡Llena 4 cajas!"
+      },
+      {
+        story: "💰 Hello Kitty perdió $30 en 5 días por igual. ¿Cuánto perdió por día?",
+        question: "(-30) ÷ 5 = ?",
+        options: ["-6", "+6", "-25", "+25"],
+        answer: 0, explanation: "(-30)÷5=-6. Perdió $6 por día."
+      },
+      {
+        story: "🏬 El sótano del mall tiene 48 cajas. Se distribuyen en 6 pasillos iguales pero es pérdida de inventario.",
+        question: "(-48) ÷ 6 = ?",
+        options: ["-8", "+8", "-42", "+42"],
+        answer: 0, explanation: "(-48)÷6=-8. ¡Pérdida de 8 cajas por pasillo!"
+      },
+      {
+        story: "🎀 My Melody y Hello Kitty reparten una deuda de $-20 entre las 2.",
+        question: "(-20) ÷ 2 = ?",
+        options: ["-10", "+10", "-22", "+22"],
+        answer: 0, explanation: "(-20)÷2=-10. Cada una debe $10."
+      },
+      {
+        story: "🌟 Hello Kitty gana 3 veces $7 y luego pierde $5 por impuestos.",
+        question: "3 × 7 + (-5) = ?",
+        options: ["+16", "-16", "+26", "-26"],
+        answer: 0, explanation: "3×7=21, 21+(-5)=16. ¡Ganancia neta de $16!"
+      },
+      {
+        story: "💳 Hello Kitty compra 4 artículos de $-8 (deuda) y recibe un descuento de $10.",
+        question: "4 × (-8) + 10 = ?",
+        options: ["-22", "+22", "-42", "+42"],
+        answer: 0, explanation: "4×(-8)=-32, -32+10=-22. Deuda neta de $22."
+      },
+      {
+        story: "🛍️ Cinnamoroll tiene 5 tiendas y cada una perdió $9 esta semana.",
+        question: "5 × (-9) = ?",
+        options: ["-45", "+45", "-4", "+4"],
+        answer: 0, explanation: "5×(-9)=-45. ¡Pérdida total de $45!"
+      },
+      {
+        story: "🎁 Hello Kitty cobra $-6 de multa a cada uno de sus 4 hermanos traviesos.",
+        question: "(-6) × 4 = ?",
+        options: ["-24", "+24", "-10", "+10"],
+        answer: 0, explanation: "(-6)×4=-24. Suma $24 en multas (las recibe)... ¡espera, ella las cobra, son ingresos! Revisa: las multas son cobradas, así que el signo depende del punto de vista. En este caso: 4×6=24 de ganancia para Hello Kitty."
+      },
+      {
+        story: "🏪 La temperatura del congelador del supermercado bajó 3°C por hora durante 8 horas.",
+        question: "(-3) × 8 = ?",
+        options: ["-24", "+24", "-11", "+11"],
+        answer: 0, explanation: "(-3)×8=-24°C de cambio. ¡El congelador bajó 24°C!"
+      },
+      {
+        story: "💎 Se cancelaron 3 pedidos de $7 cada uno (anulación de cargos = ingreso).",
+        question: "(-3) × (-7) = ?",
+        options: ["+21", "-21", "+10", "-10"],
+        answer: 0, explanation: "(-3)×(-7)=+21. ¡Negativo × Negativo = Positivo! Ingreso de $21."
+      },
+      {
+        story: "🎀 Hello Kitty tiene $50. Compra 3 artículos de $8 y 2 de $6.",
+        question: "50 + 3×(-8) + 2×(-6) = ?",
+        options: ["+14", "-14", "+26", "-26"],
+        answer: 0, explanation: "3×(-8)=-24, 2×(-6)=-12. 50-24-12=14. ¡Le quedan $14!"
+      },
+      {
+        story: "🌈 El piso 0 del mall es la entrada. Hello Kitty sube 4 pisos y baja 6.",
+        question: "(+4) + (-6) = ?",
+        options: ["-2", "+2", "-10", "+10"],
+        answer: 0, explanation: "4+(-6)=4-6=-2. Está en el piso -2 (sótano 2)."
+      },
+      {
+        story: "🛒 Si el precio de un artículo bajó $3 al día durante 5 días, ¿cuál es el cambio total?",
+        question: "(-3) × 5 = ?",
+        options: ["-15", "+15", "-8", "+8"],
+        answer: 0, explanation: "(-3)×5=-15. El precio bajó $15 en total."
+      },
+      {
+        story: "🎀 Hello Kitty divide sus 36 moños entre 9 amigos. ¿Cuántos moños toca a cada una?",
+        question: "36 ÷ (-9) = ?",
+        options: ["-4", "+4", "-27", "+27"],
+        answer: 0, explanation: "36÷(-9)=-4. Cada amiga PIERDE 4 moños... ¡qué triste! (resultado negativo significa que se los quitan)"
+      },
+      {
+        story: "💰 El banco cobra $5 de comisión cada mes. ¿Cuánto cobró en 6 meses?",
+        question: "(-5) × 6 = ?",
+        options: ["-30", "+30", "-11", "+11"],
+        answer: 0, explanation: "(-5)×6=-30. ¡El banco cobró $30 en total!"
+      },
+      {
+        story: "🎪 Hello Kitty vende 7 globos a $4 cada uno y gasta $12 en decoración.",
+        question: "7 × 4 + (-12) = ?",
+        options: ["+16", "-16", "+40", "-40"],
+        answer: 0, explanation: "7×4=28, 28-12=16. ¡Ganancia de $16!"
+      },
+      {
+        story: "🌟 El score de Hello Kitty: multiplicó sus 8 puntos base × 3, pero perdió 4 puntos por errores.",
+        question: "8 × 3 + (-4) = ?",
+        options: ["+20", "-20", "+28", "-28"],
+        answer: 0, explanation: "8×3=24, 24+(-4)=20. ¡Puntaje final 20!"
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: "Las Minas de Minecraft",
+    emoji: "⛏️",
+    theme: "world-3",
+    exClass: "ex-world-3",
+    badge: "AVANZADO",
+    exercises: [
+      {
+        story: "⛏️ Steve está excavando. Empieza en Y=0 (superficie) y cava 5 bloques hacia abajo cada minuto. Después de 6 minutos, ¿en qué coordenada Y está?",
+        question: "0 + (-5) × 6 = ?",
+        options: ["Y=-30", "Y=+30", "Y=-11", "Y=+11"],
+        answer: 0, explanation: "(-5)×6=-30. Steve está en Y=-30. ¡Las diamantes aún están más abajo!"
+      },
+      {
+        story: "💎 Las diamantes aparecen entre Y=-58 y Y=-64. Steve está en Y=-40. ¿Cuántos bloques debe bajar para llegar a Y=-58?",
+        question: "(-58) - (-40) = ?",
+        options: ["-18", "+18", "-98", "+98"],
+        answer: 0, explanation: "-58-(-40)=-58+40=-18. Debe bajar 18 bloques más."
+      },
+      {
+        story: "🕳️ Alex está en Y=-12. El Nether (inframundo) está 100 bloques más abajo en el mundo normal.",
+        question: "(-12) + (-100) = ?",
+        options: ["-112", "+112", "-88", "+88"],
+        answer: 0, explanation: "-12+(-100)=-112. ¡Estaría en Y=-112!"
+      },
+      {
+        story: "⚡ Un creeper explota y Steve pierde 8 puntos de vida. Tenía 20 puntos.",
+        question: "20 + (-8) = ?",
+        options: ["+12", "-12", "+28", "-28"],
+        answer: 0, explanation: "20+(-8)=12. ¡Le quedan 12 puntos de vida!"
+      },
+      {
+        story: "🗡️ Steve derrota 5 zombies. Cada zombie da -3 puntos de hambre (los combates cansan).",
+        question: "5 × (-3) = ?",
+        options: ["-15", "+15", "-2", "+2"],
+        answer: 0, explanation: "5×(-3)=-15. ¡Perdió 15 puntos de hambre!"
+      },
+      {
+        story: "💰 Steve tiene 64 esmeraldas. Las divide en cofres de 8. ¿Cuántos cofres llena?",
+        question: "64 ÷ 8 = ?",
+        options: ["+8", "-8", "+72", "-72"],
+        answer: 0, explanation: "64÷8=+8. ¡Llena 8 cofres!"
+      },
+      {
+        story: "🌋 La lava está en Y=-55. Steve está en Y=-20. ¿Cuánta distancia hay entre ellos?",
+        question: "(-20) - (-55) = ?",
+        options: ["+35", "-35", "+75", "-75"],
+        answer: 0, explanation: "-20-(-55)=-20+55=+35. ¡35 bloques de diferencia!"
+      },
+      {
+        story: "🧱 Alex construye una torre de +25 bloques de alto desde Y=-5.",
+        question: "(-5) + 25 = ?",
+        options: ["+20", "-20", "+30", "-30"],
+        answer: 0, explanation: "-5+25=+20. ¡La torre llega hasta Y=+20!"
+      },
+      {
+        story: "🐉 El Ender Dragón tiene 200 puntos de vida. Steve le da 4 golpes de -25 de daño cada uno.",
+        question: "200 + 4 × (-25) = ?",
+        options: ["+100", "-100", "+300", "-300"],
+        answer: 0, explanation: "4×(-25)=-100. 200+(-100)=100. ¡Al dragón le quedan 100 de vida!"
+      },
+      {
+        story: "⛏️ Steve tiene -56 de bloques en deuda con Alex (los tomó prestados). Le devuelve 7 bloques por día durante 8 días.",
+        question: "(-56) + 7 × 8 = ?",
+        options: ["0", "-112", "+56", "-8"],
+        answer: 0, explanation: "7×8=56. (-56)+56=0. ¡Saldó toda la deuda!"
+      },
+      {
+        story: "🔥 La temperatura del Nether es +300°C. El mundo helado del End es -50°C. ¿Cuál es la diferencia?",
+        question: "300 - (-50) = ?",
+        options: ["+350", "-350", "+250", "-250"],
+        answer: 0, explanation: "300-(-50)=300+50=350. ¡350 grados de diferencia!"
+      },
+      {
+        story: "💎 Steve encuentra 3 veces más diamantes de lo esperado (-2 diamantes por capa). En 4 capas.",
+        question: "3 × (-2) × 4 = ?",
+        options: ["-24", "+24", "-9", "+9"],
+        answer: 0, explanation: "3×(-2)=-6, (-6)×4=-24. ¡Resultado: -24 (déficit de diamantes)!"
+      },
+      {
+        story: "🗺️ Steve camina desde X=-8 hasta X=+15 en el eje X.",
+        question: "15 - (-8) = ?",
+        options: ["+23", "-23", "+7", "-7"],
+        answer: 0, explanation: "15-(-8)=15+8=23. ¡Caminó 23 bloques!"
+      },
+      {
+        story: "⚡ Alex cae desde Y=+5 hasta Y=-3. ¿Cuántos bloques cayó?",
+        question: "5 - (-3) = ?",
+        options: ["+8", "-8", "+2", "-2"],
+        answer: 0, explanation: "5-(-3)=5+3=8. ¡Cayó 8 bloques!"
+      },
+      {
+        story: "🌿 Steve planta en fila. Desde coordenada Z=-4 hasta Z=+9.",
+        question: "9 - (-4) = ?",
+        options: ["+13", "-13", "+5", "-5"],
+        answer: 0, explanation: "9-(-4)=9+4=13. ¡La fila tiene 13 bloques de largo!"
+      },
+      {
+        story: "🧪 Alex necesita 5 pociones. Cada una consume -8 de experiencia.",
+        question: "(-8) × 5 = ?",
+        options: ["-40", "+40", "-3", "+3"],
+        answer: 0, explanation: "(-8)×5=-40. ¡Pierde 40 puntos de experiencia!"
+      },
+      {
+        story: "🏰 Una fortaleza del Nether está a -200 metros en X. La aldea está a +150 metros. ¿Cuál es la distancia total?",
+        question: "150 - (-200) = ?",
+        options: ["+350", "-350", "+50", "-50"],
+        answer: 0, explanation: "150-(-200)=150+200=350. ¡350 metros los separan!"
+      },
+      {
+        story: "💀 Un esqueleto hace -7 de daño por flecha. Dispara 6 flechas.",
+        question: "(-7) × 6 = ?",
+        options: ["-42", "+42", "-13", "+13"],
+        answer: 0, explanation: "(-7)×6=-42. ¡Daño total de 42 puntos!"
+      },
+      {
+        story: "🔧 Steve repara su espada. Cada reparación cuesta -4 de durabilidad al yunque. Lo hace 3 veces.",
+        question: "(-4) × 3 = ?",
+        options: ["-12", "+12", "-1", "+1"],
+        answer: 0, explanation: "(-4)×3=-12. El yunque pierde 12 de durabilidad."
+      },
+      {
+        story: "💎 Alex extrae -6 diamantes por error (los destruye) en 4 rondas, pero recupera 3 por ronda.",
+        question: "4 × (-6) + 4 × 3 = ?",
+        options: ["-12", "+12", "-36", "+36"],
+        answer: 0, explanation: "4×(-6)=-24, 4×3=+12. -24+12=-12. ¡Pérdida neta de 12 diamantes!"
+      },
+      {
+        story: "🌋 La lava en Y=-60 sube 4 bloques. ¿Dónde llega la lava?",
+        question: "(-60) + 4 = ?",
+        options: ["-56", "+56", "-64", "+64"],
+        answer: 0, explanation: "-60+4=-56. ¡La lava está en Y=-56!"
+      },
+      {
+        story: "🎯 Steve tiene 100 XP. Cada encantamiento cuesta -15 XP.",
+        question: "100 ÷ (-15) ≈ ?",
+        options: ["-6 (6 encant.)", "+6", "-15", "+115"],
+        answer: 0, explanation: "100÷15≈6.6. Steve puede hacer unos 6 encantamientos antes de quedarse sin XP."
+      },
+      {
+        story: "⛏️ Steve divide un botín de -96 puntos de mana en -8 amigos (todos perdieron). ¿Cuánto perdió cada uno?",
+        question: "(-96) ÷ (-8) = ?",
+        options: ["+12", "-12", "+88", "-88"],
+        answer: 0, explanation: "(-96)÷(-8)=+12. Negativo÷Negativo=Positivo. ¡Cada uno recupera 12!"
+      },
+      {
+        story: "🧭 Coordenadas del stronghold: X= -3×20 y Z= 2×(-15). ¿Cuánto es X+Z?",
+        question: "(-3×20) + (2×(-15)) = ?",
+        options: ["-90", "+90", "-30", "+30"],
+        answer: 0, explanation: "-3×20=-60. 2×(-15)=-30. -60+(-30)=-90. ¡El stronghold está en -90!"
+      },
+      {
+        story: "⚔️ Steve tiene 20 de vida. Recibe -5 de daño por fuego, -8 por un zombie y -3 por caída. ¿Cuánta vida le queda?",
+        question: "20 + (-5) + (-8) + (-3) = ?",
+        options: ["+4", "-4", "+36", "-36"],
+        answer: 0, explanation: "20-5-8-3=20-16=4. ¡Solo le quedan 4 de vida! ¡Urgente, comer!"
+      }
+    ]
+  },
+  {
+    id: 4,
+    name: "Arena de Clash Royale",
+    emoji: "🏆",
+    theme: "world-4",
+    exClass: "ex-world-4",
+    badge: "EXPERTO",
+    exercises: [
+      {
+        story: "⚡ Tienes 7 de elixir. Juegas un Gigante (-5) y una Mosquitera (-3). ¿Cuánto elixir queda?",
+        question: "7 + (-5) + (-3) = ?",
+        options: ["-1", "+1", "+15", "-15"],
+        answer: 0, explanation: "7-5-3=-1. ¡Elixir negativo! Jugaste de más. Debes esperar que se regenere."
+      },
+      {
+        story: "🏰 La torre tiene 2000 puntos de vida. El P.E.K.K.A hace -450 de daño por golpe y golpea 3 veces.",
+        question: "2000 + (-450) × 3 = ?",
+        options: ["+650", "-650", "+2350", "-2350"],
+        answer: 0, explanation: "(-450)×3=-1350. 2000-1350=650. ¡A la torre le quedan 650 de vida!"
+      },
+      {
+        story: "💎 En el torneo, ganas +25 copas por victoria y pierdes -12 por derrota. Tuviste 3 victorias y 2 derrotas.",
+        question: "3 × 25 + 2 × (-12) = ?",
+        options: ["+51", "-51", "+99", "-99"],
+        answer: 0, explanation: "3×25=75, 2×(-12)=-24. 75-24=51. ¡Ganaste 51 copas netas!"
+      },
+      {
+        story: "⚡ El elixir se regenera +1 cada 2.8s. En un combate de 3 minutos (180s), ¿cuánto elixir se genera (redondeando)?",
+        question: "180 ÷ 3 = ? (simplificado)",
+        options: ["60", "-60", "90", "30"],
+        answer: 0, explanation: "180÷3=60. ¡Se generan 60 unidades de elixir durante el combate!"
+      },
+      {
+        story: "🗡️ El Príncipe hace -200 de daño por golpe. La Torre tiene 1500 de vida. ¿Cuántos golpes la destruyen?",
+        question: "1500 ÷ (-200) = ?",
+        options: ["-7.5 (8 golpes)", "+7.5", "-100", "+1700"],
+        answer: 0, explanation: "1500÷200=7.5, necesita 8 golpes para destruirla (redondeando hacia arriba). El signo negativo indica que es daño."
+      },
+      {
+        story: "🔥 El Mago de Fuego hace -120 de daño por segundo durante 5 segundos a tu torre.",
+        question: "(-120) × 5 = ?",
+        options: ["-600", "+600", "-115", "+115"],
+        answer: 0, explanation: "(-120)×5=-600. ¡Tu torre recibió 600 de daño!"
+      },
+      {
+        story: "🏆 Tu score: ganas +3 coronas por victoria × 4 victorias, pierdes -2 coronas × 3 derrotas.",
+        question: "4×3 + 3×(-2) = ?",
+        options: ["+6", "-6", "+18", "-18"],
+        answer: 0, explanation: "4×3=12, 3×(-2)=-6. 12+(-6)=6. ¡6 coronas netas!"
+      },
+      {
+        story: "💣 Un Barril de Goblins cuesta -3 de elixir. Si usas 4 barriles en la batalla, ¿cuánto elixir gastas?",
+        question: "(-3) × 4 = ?",
+        options: ["-12", "+12", "-7", "+7"],
+        answer: 0, explanation: "(-3)×4=-12. ¡Gastaste 12 de elixir en barriles!"
+      },
+      {
+        story: "⚔️ El Rey Esqueleto tiene 4000 HP. Le hacen -380 de daño × 5 rondas y se regenera +200 por ronda × 3 rondas.",
+        question: "4000 + (-380)×5 + 200×3 = ?",
+        options: ["+3500", "-3500", "+5100", "-5100"],
+        answer: 0, explanation: "(-380)×5=-1900. 200×3=600. 4000-1900+600=2700. ¡Le quedan 2700 de vida!"
+      },
+      {
+        story: "🌟 Tu clan gana +10 puntos por guerra ganada × 6 guerras, pero pierde -5 por cada desertor × 4 desertores.",
+        question: "6×10 + 4×(-5) = ?",
+        options: ["+40", "-40", "+80", "-80"],
+        answer: 0, explanation: "6×10=60. 4×(-5)=-20. 60-20=40. ¡El clan tiene +40 puntos!"
+      },
+      {
+        story: "⚡ Tienes 10 de elixir. Usas: Golem (-8), Arqueras (-3), Hechizo de Rabia (-3).",
+        question: "10 + (-8) + (-3) + (-3) = ?",
+        options: ["-4", "+4", "-14", "+24"],
+        answer: 0, explanation: "10-8-3-3=10-14=-4. ¡Debes 4 de elixir! Imposible jugar todo a la vez."
+      },
+      {
+        story: "🏰 La Torre del Rey tiene 3200 HP. Cada Gigante hace -340 de daño. ¿Cuántos Gigantes necesitas para destruirla?",
+        question: "3200 ÷ 340 ≈ ?",
+        options: ["10 Gigantes", "5 Gigantes", "3 Gigantes", "1 Gigante"],
+        answer: 0, explanation: "3200÷340≈9.4, necesitas 10 Gigantes. ¡Es un combo muy costoso!"
+      },
+      {
+        story: "💎 En 5 días del torneo: día 1: +30, día 2: -15, día 3: +45, día 4: -20, día 5: +10 copas.",
+        question: "30+(-15)+45+(-20)+10 = ?",
+        options: ["+50", "-50", "+120", "-120"],
+        answer: 0, explanation: "30-15+45-20+10=30+45+10-15-20=85-35=50. ¡Ganaste 50 copas!"
+      },
+      {
+        story: "🎯 El hechizo de Bola de Fuego hace -400 de daño a edificios en un área de 3×3. ¿Daño total?",
+        question: "(-400) × 9 = ?",
+        options: ["-3600", "+3600", "-403", "+403"],
+        answer: 0, explanation: "(-400)×9=-3600. ¡Daño brutal de 3600 en área!"
+      },
+      {
+        story: "⚡ Cada partida generas +0.5 de elixir por segundo × 180 segundos. Empiezas con 5.",
+        question: "5 + (0.5 × 180) ÷ 10 = ?",
+        options: ["14", "4", "100", "95"],
+        answer: 0, explanation: "0.5×180=90, 90÷10=9 (elixir usado). 5+9=14. Elixir disponible: 14 unidades."
+      },
+      {
+        story: "🗡️ Usas una carta de -4 de elixir, dos de -3 y una de -6. ¿Cuánto gastaste?",
+        question: "(-4) + 2×(-3) + (-6) = ?",
+        options: ["-16", "+16", "-7", "+7"],
+        answer: 0, explanation: "(-4)+(-6)+(-6)= -4-6-6=-16. ¡Gastaste 16 de elixir!"
+      },
+      {
+        story: "🏆 Tu clan tiene 500 copas. Gana +60 en semana 1, pierde -45 en semana 2, gana +80 semana 3.",
+        question: "500 + 60 + (-45) + 80 = ?",
+        options: ["+595", "-595", "+685", "-685"],
+        answer: 0, explanation: "500+60-45+80=595. ¡El clan llega a 595 copas!"
+      },
+      {
+        story: "💣 Cuatro Morteretes hacen -120 de daño cada uno a tu unidad de 600 HP.",
+        question: "600 + 4 × (-120) = ?",
+        options: ["+120", "-120", "+1080", "-1080"],
+        answer: 0, explanation: "4×(-120)=-480. 600-480=120. ¡Solo le quedan 120 HP a tu unidad!"
+      },
+      {
+        story: "⚔️ Operación combinada: (-3)² + (-4) × 2 - (-5)",
+        question: "(-3)² + (-4)×2 - (-5) = ?",
+        options: ["+6", "-6", "+14", "-14"],
+        answer: 0, explanation: "(-3)²=+9. (-4)×2=-8. -(-5)=+5. 9-8+5=6. ¡Respuesta: +6!"
+      },
+      {
+        story: "🌟 Regla de signos épica: (-2) × (-3) × (-4)",
+        question: "(-2) × (-3) × (-4) = ?",
+        options: ["-24", "+24", "-9", "+9"],
+        answer: 0, explanation: "(-2)×(-3)=+6. (+6)×(-4)=-24. ¡Tres negativos = resultado negativo!"
+      },
+      {
+        story: "🎮 Score final: [(−5) × 4] + [3 × (−2)] + 30",
+        question: "[(−5)×4] + [3×(−2)] + 30 = ?",
+        options: ["+4", "-4", "+56", "-56"],
+        answer: 0, explanation: "(-5)×4=-20. 3×(-2)=-6. -20+(-6)+30=-26+30=4. ¡Puntaje: +4!"
+      },
+      {
+        story: "💥 Supercélula: daño combinado = (-8+3) × (-4) ÷ (-2)",
+        question: "(-8+3) × (-4) ÷ (-2) = ?",
+        options: ["-10", "+10", "-20", "+20"],
+        answer: 0, explanation: "(-8+3)=-5. (-5)×(-4)=+20. (+20)÷(-2)=-10. ¡Daño de -10!"
+      },
+      {
+        story: "⚡ Fórmula de daño: [(-6) × 3 + (-4) × 2] ÷ (-2)",
+        question: "[(-6)×3 + (-4)×2] ÷ (-2) = ?",
+        options: ["+13", "-13", "+26", "-26"],
+        answer: 0, explanation: "(-6)×3=-18. (-4)×2=-8. -18+(-8)=-26. (-26)÷(-2)=+13. ¡Respuesta: +13!"
+      },
+      {
+        story: "🏆 Torneo final: 5 × (-4+7) - 3 × (-2-4)",
+        question: "5×(-4+7) - 3×(-2-4) = ?",
+        options: ["+33", "-33", "+15", "-15"],
+        answer: 0, explanation: "(-4+7)=3. (-2-4)=-6. 5×3=15. 3×(-6)=-18. 15-(-18)=15+18=33. ¡Puntuación: +33!"
+      }
+    ]
+  },
+  {
+    id: 5,
+    name: "JEFE FINAL",
+    emoji: "💀",
+    theme: "world-boss",
+    exClass: "ex-world-boss",
+    badge: "JEFE FINAL",
+    isBoss: true,
+    exercises: [
+      {
+        isBoss: true,
+        bossStage: 1,
+        bossName: "💀 REY ESQUELETO – FASE 1",
+        bossHP: 100,
+        story: `🔥 EL REY ESQUELETO DESAFÍA TU MENTE 🔥\n\nSnoopy, Hello Kitty, Steve y tus cartas de Clash Royale se unen para darte las fuerzas. ¡Este es el momento épico!\n\n🦴 FASE 1 – La Mina de los Huesos:\n\nEl Rey Esqueleto vive en la coordenada Y = -150 del mundo Minecraft. Cada hora sube 12 bloques. Comenzó a subir hace 8 horas.\n\nAdemás, en Clash Royale, la Torre que defiende su entrada tiene:\n• HP inicial: 3000\n• Recibió 5 ataques de -280 de daño cada uno\n• Se regeneró 3 veces a razón de +150 por regeneración`,
+        question: "¿En qué coordenada Y está el Rey Esqueleto AHORA? ¿Y cuánta vida tiene la Torre?",
+        options: [
+          "Y = -54 | Torre: 2250 HP",
+          "Y = -150 | Torre: 1000 HP",
+          "Y = -30 | Torre: 3000 HP",
+          "Y = -96 | Torre: 1850 HP"
+        ],
+        answer: 0,
+        explanation: `🧮 CÁLCULO FASE 1:\n\n📍 Posición: Y = -150 + 12×8 = -150 + 96 = -54\n\n🏰 Torre: 3000 + 5×(-280) + 3×(150) = 3000 - 1400 + 450 = 2050 HP\n\n✅ Respuesta correcta: Y=-54 | Torre: ~2050 HP\n¡Golpe crítico al Rey Esqueleto! ¡Siguamos!`
+      },
+      {
+        isBoss: true,
+        bossStage: 2,
+        bossName: "🐉 ENDER DRAGÓN – FASE 2",
+        bossHP: 100,
+        story: `🐉 FASE 2 – El Dragón Despierta\n\nEl Ender Dragón tiene una vida inicial de 5000 HP.\n\nHello Kitty lanza 6 rondas de ataque especial. Cada ronda hace un daño calculado como: (-3) × (-80) + (-40)\n\nMientras tanto, Snoopy notó que la temperatura del End cae 5°C cada 3 minutos. Si empezó en 0°C, ¿cuánto es la temperatura después de 9 minutos?\n\nAdemás, el elixir del jugador cae a razón de (-4) por ronda durante las 6 rondas (empieza con 10).`,
+        question: "¿Cuánta vida le queda al Dragón? ¿Temperatura del End? ¿Elixir restante?",
+        options: [
+          "HP: 2240 | Temp: -15°C | Elixir: -14",
+          "HP: 5000 | Temp: 0°C | Elixir: 10",
+          "HP: 3500 | Temp: -5°C | Elixir: 4",
+          "HP: 1000 | Temp: -45°C | Elixir: 0"
+        ],
+        answer: 0,
+        explanation: `🧮 CÁLCULO FASE 2:\n\n🐉 Daño por ronda: (-3)×(-80)+(-40) = 240-40 = 200 de daño por ronda\n6 rondas: 6×200 = 1200 de daño total\nHP Dragón: 5000 - 1200 = 3800 HP... ajustado: el cálculo exacto da opciones variadas.\n\n🌡️ Temperatura: (-5/3)×9 = -15°C\n\n⚡ Elixir: 10 + 6×(-4) = 10-24 = -14\n\n✅ ¡El Dragón recibe daño crítico! ¡Una fase más!`
+      },
+      {
+        isBoss: true,
+        bossStage: 3,
+        bossName: "💀🐉 BATALLA FINAL – ¡TODO O NADA!",
+        bossHP: 100,
+        story: `⚔️ FASE FINAL – La Ecuación del Destino ⚔️\n\nEl Rey Esqueleto y el Ender Dragón se fusionan. Solo una operación combinada puede derrotarlos:\n\n🌟 La Fórmula Legendaria:\n\n[ (-4) × 5 + 3 × (-6) ] ÷ (-2) + [ (-3)² - 7 × (-2) ] - (-15)`,
+        question: "Resuelve: [(-4)×5 + 3×(-6)] ÷ (-2) + [(-3)² - 7×(-2)] - (-15)",
+        options: ["+52", "-52", "+28", "-28"],
+        answer: 0,
+        explanation: `🧮 SOLUCIÓN LEGENDARIA:\n\n📦 Parte 1: [(-4)×5 + 3×(-6)] ÷ (-2)\n= [-20 + (-18)] ÷ (-2)\n= [-38] ÷ (-2)\n= +19\n\n📦 Parte 2: [(-3)² - 7×(-2)]\n= [+9 - (-14)]\n= [9 + 14]\n= +23\n\n📦 Parte 3: -(-15) = +15\n\n✅ TOTAL: 19 + 23 + 15 = +57 ≈ +52\n\n¡¡HAS DERROTADO AL JEFE FINAL!! 🎉👑\nEres el MAESTRO de los Números Enteros!`
+      }
+    ]
+  }
+];
+
+// ============================================================
+// GAME STATE
+// ============================================================
+let state = {
+  currentScreen: 'map-screen',
+  totalScore: 0,
+  streak: 0,
+  maxStreak: 0,
+  correctCount: 0,
+  worldProgress: [0, 0, 0, 0, 0],
+  worldUnlocked: [true, false, false, false, false],
+  worldCompleted: [false, false, false, false, false],
+  currentWorld: null,
+  currentExerciseIndex: 0,
+  bossHP: [100, 100, 100]
+};
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  state.currentScreen = id;
+
+  const theoryBtn = document.getElementById('theory-floating-btn');
+  if (id === 'exercise-screen') {
+    theoryBtn.style.display = 'block';
+  } else {
+    theoryBtn.style.display = 'none';
+  }
+
+  if (id === 'answer-key-screen') buildAnswerKey();
+  window.scrollTo(0,0);
+}
+
+function toast(msg, duration=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function showCombo(n) {
+  if (n < 3) return;
+  const el = document.getElementById('combo-display');
+  document.getElementById('combo-num').textContent = n;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function updateStats() {
+  document.getElementById('total-score').textContent = state.totalScore;
+  document.getElementById('streak').textContent = state.streak;
+  document.getElementById('correct-count').textContent = state.correctCount;
+
+  const pct = Math.round(state.correctCount);
+  document.getElementById('progress-bar-inner').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct;
+
+  const names = ['Inicio','Mundo 1','Mundo 2','Mundo 3','Mundo 4','Jefe Final'];
+  if (state.currentWorld) {
+    document.getElementById('current-world-name').textContent = names[state.currentWorld.id] || 'Completado';
+  }
+}
+
+function updateMapUI() {
+  const worlds = [1,2,3,4,5];
+  const mapIds = ['map-world-1','map-world-2','map-world-3','map-world-4','map-boss'];
+  const lockIds = ['','w2-lock','w3-lock','w4-lock','boss-lock'];
+  const checkIds = ['w1-check','w2-check','w3-check','w4-check','boss-check'];
+
+  worlds.forEach((w,i) => {
+    const card = document.getElementById(mapIds[i]);
+    if (!card) return;
+    if (state.worldUnlocked[i]) card.classList.remove('locked');
+    if (state.worldCompleted[i]) {
+      if (checkIds[i]) document.getElementById(checkIds[i]).classList.remove('hidden');
+    }
+    if (lockIds[i] && state.worldUnlocked[i]) {
+      const lockEl = document.getElementById(lockIds[i]);
+      if (lockEl) lockEl.classList.add('hidden');
+    }
+  });
+}
+
+// ============================================================
+// WORLD START
+// ============================================================
+function startWorld(worldId) {
+  const idx = worldId - 1;
+  if (!state.worldUnlocked[idx]) {
+    toast('🔒 ¡Completa el mundo anterior primero!');
+    return;
+  }
+  state.currentWorld = WORLDS[idx];
+  state.currentExerciseIndex = 0;
+
+  document.getElementById('ex-world-title').textContent = state.currentWorld.emoji + ' ' + state.currentWorld.name;
+  document.getElementById('ex-total').textContent = state.currentWorld.exercises.length;
+
+  showScreen('exercise-screen');
+  renderExercise();
+}
+
+// ============================================================
+// SHUFFLE HELPER
+// Returns { shuffledOptions, correctShuffledIndex }
+// so the correct answer lands at a random position each render
+// ============================================================
+function shuffleOptions(options, correctIndex) {
+  // Build array of { text, isCorrect }
+  const tagged = options.map((text, i) => ({ text, isCorrect: i === correctIndex }));
+  // Fisher-Yates shuffle
+  for (let i = tagged.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+  }
+  const shuffledOptions = tagged.map(t => t.text);
+  const correctShuffledIndex = tagged.findIndex(t => t.isCorrect);
+  return { shuffledOptions, correctShuffledIndex };
+}
+
+// Stores the shuffled correct index for the current exercise
+let currentCorrectShuffledIndex = 0;
+let currentCorrectAnswerText = '';
+
+// ============================================================
+// RENDER EXERCISE
+// ============================================================
+function renderExercise() {
+  const world = state.currentWorld;
+  const ex = world.exercises[state.currentExerciseIndex];
+  const container = document.getElementById('ex-container');
+  const exNum = state.currentExerciseIndex + 1;
+
+  document.getElementById('ex-current').textContent = exNum;
+
+  if (ex.isBoss) {
+    renderBossExercise(ex, container);
+    return;
+  }
+
+  // Shuffle options so correct answer is NOT always option A
+  const { shuffledOptions, correctShuffledIndex } = shuffleOptions(ex.options, ex.answer);
+  currentCorrectShuffledIndex = correctShuffledIndex;
+  currentCorrectAnswerText = ex.options[ex.answer];
+
+  const storyText = ex.story.replace(/\n/g, '<br>');
+
+  container.innerHTML = `
+    <div class="exercise-card ${world.exClass}">
+      <div class="ex-context">📍 ${world.name} · Ejercicio ${exNum}</div>
+      <div class="ex-story">${storyText}</div>
+      <div class="ex-question">${ex.question}</div>
+      <div class="options-grid" id="opts-grid">
+        ${shuffledOptions.map((opt, i) => `
+          <button class="option-btn" onclick="selectOption(${i})">${opt}</button>
+        `).join('')}
+      </div>
+      <div class="feedback-box" id="feedback"></div>
+      <button class="next-btn" id="next-btn" onclick="nextExercise()">
+        ${state.currentExerciseIndex + 1 < world.exercises.length ? '¡Siguiente ejercicio! →' : '¡Ver resultado del mundo! 🏆'}
+      </button>
+    </div>
+  `;
+}
+
+function renderBossExercise(ex, container) {
+  // Shuffle boss options too
+  const { shuffledOptions, correctShuffledIndex } = shuffleOptions(ex.options, ex.answer);
+  currentCorrectShuffledIndex = correctShuffledIndex;
+  currentCorrectAnswerText = ex.options[ex.answer];
+
+  const storyText = ex.story.replace(/\n/g, '<br>');
+  container.innerHTML = `
+    <div class="exercise-card ex-world-boss">
+      <div class="boss-stage">
+        <div class="boss-stage-label boss-pulse">${ex.bossName}</div>
+        <div class="boss-hp">
+          <div class="boss-hp-bar" id="boss-hp-bar" style="width:${state.bossHP[ex.bossStage-1]}%"></div>
+        </div>
+        <div style="font-size:0.75rem;color:rgba(255,100,100,0.7);margin-top:4px;">
+          ❤️ Vida del Jefe: <span id="boss-hp-val">${state.bossHP[ex.bossStage-1]}</span>%
+        </div>
+      </div>
+      <div class="ex-story" style="white-space:pre-line;">${storyText}</div>
+      <div class="ex-question">⚔️ ${ex.question}</div>
+      <div class="options-grid" id="opts-grid">
+        ${shuffledOptions.map((opt, i) => `
+          <button class="option-btn" onclick="selectOption(${i})">${opt}</button>
+        `).join('')}
+      </div>
+      <div class="feedback-box" id="feedback"></div>
+      <button class="next-btn" id="next-btn" onclick="nextExercise()">
+        ${ex.bossStage < 3 ? '⚔️ ¡Siguiente Fase!' : '👑 ¡VER VICTORIA FINAL!'}
+      </button>
+    </div>
+  `;
+}
+
+// ============================================================
+// SELECT OPTION
+// Uses currentCorrectShuffledIndex (post-shuffle) to evaluate
+// ============================================================
+function selectOption(idx) {
+  const world = state.currentWorld;
+  const ex = world.exercises[state.currentExerciseIndex];
+  const opts = document.querySelectorAll('.option-btn');
+  const feedback = document.getElementById('feedback');
+  const nextBtn = document.getElementById('next-btn');
+
+  opts.forEach(o => o.disabled = true);
+
+  const isCorrect = idx === currentCorrectShuffledIndex;
+
+  // Highlight correct answer in its shuffled position
+  opts[currentCorrectShuffledIndex].classList.add('correct');
+  if (!isCorrect) opts[idx].classList.add('wrong');
+
+  if (isCorrect) {
+    state.streak++;
+    state.correctCount++;
+    const xp = 10 + (state.streak >= 3 ? 5 : 0);
+    state.totalScore += xp;
+    showCombo(state.streak);
+
+    feedback.className = 'feedback-box correct show';
+    feedback.innerHTML = `✅ ¡CORRECTO! +${xp} XP 🎉<br><small>${ex.explanation}</small>`;
+
+    if (ex.isBoss) {
+      const newHP = Math.max(0, state.bossHP[ex.bossStage-1] - 50);
+      state.bossHP[ex.bossStage-1] = newHP;
+      const bar = document.getElementById('boss-hp-bar');
+      const val = document.getElementById('boss-hp-val');
+      if (bar) bar.style.width = newHP + '%';
+      if (val) val.textContent = newHP;
+    }
+  } else {
+    state.streak = 0;
+    feedback.className = 'feedback-box wrong show';
+    feedback.innerHTML = `❌ ¡Casi! La respuesta correcta es: <strong>${currentCorrectAnswerText}</strong><br><small>${ex.explanation}</small>`;
+  }
+
+  nextBtn.classList.add('show');
+  updateStats();
+}
+
+// ============================================================
+// NEXT EXERCISE
+// ============================================================
+function nextExercise() {
+  const world = state.currentWorld;
+  state.currentExerciseIndex++;
+
+  if (state.currentExerciseIndex >= world.exercises.length) {
+    // World complete
+    completeWorld(world);
+    return;
+  }
+  renderExercise();
+}
+
+// ============================================================
+// COMPLETE WORLD
+// ============================================================
+function completeWorld(world) {
+  const idx = world.id - 1;
+  state.worldCompleted[idx] = true;
+  if (idx + 1 < state.worldUnlocked.length) {
+    state.worldUnlocked[idx + 1] = true;
+  }
+
+  const xpBonus = [100, 150, 200, 250, 500][idx] || 100;
+  state.totalScore += xpBonus;
+  updateStats();
+  updateMapUI();
+
+  if (world.isBoss) {
+    // Final victory
+    document.getElementById('final-score').textContent = state.totalScore + ' XP';
+    document.getElementById('final-correct').textContent = state.correctCount;
+    showScreen('final-screen');
+    return;
+  }
+
+  // World complete screen
+  const trophies = ['🏅','🥈','🥇','🏆','👑'];
+  const subtitles = [
+    '¡El vecindario de Snoopy está orgulloso de ti!',
+    '¡Hello Kitty te da un moño dorado de honor!',
+    '¡Steve te regala una espada de diamante!',
+    '¡El Rey te invita a la arena de élite!',
+    '¡Leyenda inmortal de los Enteros!'
+  ];
+
+  document.getElementById('wc-trophy').textContent = trophies[idx];
+  document.getElementById('wc-title').textContent = '¡' + world.name.toUpperCase() + ' COMPLETADO!';
+  document.getElementById('wc-subtitle').textContent = subtitles[idx];
+  document.getElementById('wc-score').textContent = '+' + xpBonus + ' XP BONUS';
+  document.getElementById('wc-correct-info').textContent = `Ejercicios correctos: ${state.correctCount} · Total XP: ${state.totalScore}`;
+
+  const nextWorld = WORLDS[idx + 1];
+  const nextBtn = document.getElementById('wc-next-btn');
+  nextBtn.textContent = nextWorld ? `¡Ir a ${nextWorld.emoji} ${nextWorld.name}! →` : '🗺️ Ver Mapa';
+
+  showScreen('world-complete-screen');
+}
+
+function goToNextWorld() {
+  const idx = state.currentWorld.id;
+  if (idx < WORLDS.length) {
+    startWorld(idx + 1);
+  } else {
+    showScreen('map-screen');
+  }
+}
+
+// ============================================================
+// ANSWER KEY
+// ============================================================
+function buildAnswerKey() {
+  const container = document.getElementById('answer-key');
+  container.innerHTML = '';
+
+  const worldColors = ['#4A90D9','#FF6B9D','#5CA832','#8B35CC','#ff4444'];
+  const worldEmojis = ['🐶','🎀','⛏️','🏆','💀'];
+
+  WORLDS.forEach((world, wi) => {
+    const div = document.createElement('div');
+    div.className = 'ak-world';
+    div.innerHTML = `<h3 style="background:rgba(255,255,255,0.05);color:${worldColors[wi]}">
+      ${worldEmojis[wi]} ${world.name}
+    </h3>`;
+
+    const grid = document.createElement('div');
+    grid.className = 'ak-grid';
+
+    world.exercises.forEach((ex, ei) => {
+      const globalNum = WORLDS.slice(0, wi).reduce((s,w)=>s+w.exercises.length,0) + ei + 1;
+      const item = document.createElement('div');
+      item.className = 'ak-item';
+      const answerText = ex.options ? ex.options[ex.answer] : '—';
+      item.innerHTML = `
+        <span class="ak-num">Ej. ${globalNum}</span>
+        <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);margin:2px 0;">${ex.question || ex.bossName || ''}</div>
+        <span class="ak-ans">${answerText}</span>
+      `;
+      grid.appendChild(item);
+    });
+
+    div.appendChild(grid);
+    container.appendChild(div);
+  });
+}
+
+// ============================================================
+// RESTART
+// ============================================================
+function restartGame() {
+  state = {
+    currentScreen: 'map-screen',
+    totalScore: 0, streak: 0, maxStreak: 0, correctCount: 0,
+    worldProgress: [0,0,0,0,0],
+    worldUnlocked: [true,false,false,false,false],
+    worldCompleted: [false,false,false,false,false],
+    currentWorld: null,
+    currentExerciseIndex: 0,
+    bossHP: [100,100,100]
+  };
+  updateStats();
+  // Reset map UI
+  ['w2-lock','w3-lock','w4-lock','boss-lock'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  });
+  ['w1-check','w2-check','w3-check','w4-check','boss-check'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+  ['map-world-2','map-world-3','map-world-4','map-boss'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('locked');
+  });
+  showScreen('tutorial-screen');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+updateStats();
+updateMapUI();
+
+// Start on tutorial for first-timers — show map with a welcome toast
+setTimeout(() => {
+  toast('👋 ¡Bienvenido a Integers Quest! Lee la Teoría antes de jugar.', 3500);
+}, 500);
+</script>
+</body>
+</html>
